@@ -28,7 +28,9 @@ THEMING_PARAMS = [
 ]
 
 
-def scatter_preprocess(data, plot_args, config):
+def scatter_preprocess(
+    data: pd.DataFrame, plot_args: dict[str, object], config: ScatterConfig
+) -> tuple[pd.DataFrame, dict[str, object]]:
     """
     Preprocess data and arguments for scatter plots with density coloring.
 
@@ -67,8 +69,7 @@ def scatter_preprocess(data, plot_args, config):
         plot_args["color"] = density_values
 
         # Remove discrete color mapping for density plots
-        if "color_discrete_map" in plot_args:
-            del plot_args["color_discrete_map"]
+        plot_args.pop("color_discrete_map", None)
     else:
         # Use standard group-based coloring
         plot_args["color"] = config.color
