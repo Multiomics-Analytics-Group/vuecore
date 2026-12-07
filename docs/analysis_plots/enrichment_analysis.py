@@ -126,6 +126,8 @@ print(
 # ## Manual calling of matplotlib (mpl) related function
 # - data has to make sense for the plot
 # - size and other details can be adjusted
+# - no predefined ordering
+
 
 # %%
 help(get_enrichment_plot_mpl)
@@ -134,7 +136,10 @@ help(get_enrichment_plot_mpl)
 static_fig = get_enrichment_plot_mpl(
     df=df,
     comparison_key=selected_comparison,
-    col_color="padj",
+    col_color="x",
+    col_x="odds_ratio_lower",
+    x_label="Lower bound of odds ratio (linear scale)",
+    log_x=False,
     group="direction",
     width=900,
     height=500,
