@@ -68,6 +68,28 @@ def select_comparison(df: pd.DataFrame, comparison: str | None) -> str:
     return comparison
 
 
+def _neg_log10_capped(padj: pd.Series) -> pd.Series:
+    """Compute -log10(padj), capping infinite values from padj == 0.
+
+    A padj of 0 (numerical underflow for very significant terms) would give an infinite
+    value, which breaks axis limits and color normalization. Such values are replaced by
+    the largest finite value, or by -log10 of the smallest positive float if no finite
+    value exists.
+    """
+    with np.errstate(divide="ignore"):
+        neg_log10 = -np.log10(padj)
+    is_inf = np.isinf(neg_log10)
+    if is_inf.any():
+        finite = neg_log10[~is_inf].dropna()
+        cap = finite.max() if not finite.empty else -np.log10(np.finfo(float).tiny)
+        logger.warning(
+            f"{int(is_inf.sum())} term(s) have padj == 0 (numerical underflow); "
+            f"plotting them at -log10(padj) = {cap:.1f}."
+        )
+        neg_log10 = neg_log10.where(~is_inf, cap)
+    return neg_log10
+
+
 def prepare_enrichment_data(
     df: pd.DataFrame, comparison: str, x: str | None = None
 ) -> tuple[pd.DataFrame, str]:
@@ -105,7 +127,7 @@ def prepare_enrichment_data(
         x = "odds_ratio_lower" if has_bound else "padj"
         if not has_bound and not df.empty:
             logger.warning("No positive 'odds_ratio_lower' found, plotting padj.")
-    df["neg_log10_padj"] = -np.log10(df["padj"])
+    df["neg_log10_padj"] = _neg_log10_capped(df["padj"])
     if x == "odds_ratio_lower":
         valid = df["odds_ratio_lower"] > 0  # False for NaN and 0
         if (~valid).any():
