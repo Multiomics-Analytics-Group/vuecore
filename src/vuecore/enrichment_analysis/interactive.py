@@ -231,7 +231,7 @@ def get_enrichment_plot(
     comparison: str | None = None,
     width: int = 900,
     height: int = 800,
-    title: str = "Enrichment",
+    title: str | None = None,
     x: str | None = None,
     color_continuous_scale: str = "Viridis_r",
     hovering_cols: list = ENRICHMENT_HOVERING_COLS,
@@ -254,7 +254,8 @@ def get_enrichment_plot(
     height : int, optional
         Plot height.
     title : str, optional
-        Base title for the plot.
+        Plot title. By default 'group1 vs group2' of the selected comparison;
+        a given title replaces it.
     x : {'odds_ratio_lower', 'padj'}, optional
         Value on the x-axis. 'odds_ratio_lower' shows the lower bound of the
         odds ratio on a log10 scale and ranks the terms by it (rows with a
@@ -297,7 +298,7 @@ def get_enrichment_plot(
         color_continuous_scale=color_continuous_scale,
         color_title=PVALUE_LABEL,
         log_x=use_odds_ratio,
-        title=format_comparison_title(title, comparison),
+        title=title if title is not None else format_comparison_title(comparison),
         x_title=ODDS_RATIO_LABEL if use_odds_ratio else PVALUE_LABEL,
         y_title="Enriched terms",
         width=width,
@@ -314,9 +315,7 @@ if __name__ == "__main__":
     fname = "/Users/heweb/Documents/repos/vuecore/tests/data/enrichment_analysis.csv"
     enrichment_results = pd.read_csv(fname, index_col=0)
 
-    figure = get_enrichment_plot(
-        enrichment_results, width=1500, height=800, title="Enrichment"
-    )
+    figure = get_enrichment_plot(enrichment_results, width=1500, height=800)
     figure.show()
 
 # %%

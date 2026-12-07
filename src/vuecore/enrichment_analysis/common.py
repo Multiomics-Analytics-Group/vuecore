@@ -20,13 +20,13 @@ def split_comparison_key(comparison_key: str, separator: str = "~") -> tuple[str
 
 
 def format_comparison_title(
-    base_title: str, comparison_key: str, separator: str = DEFAULT_COMPARISON_SEPARATOR
+    comparison_key: str, separator: str = DEFAULT_COMPARISON_SEPARATOR
 ) -> str:
-    """Build a readable figure title from base title and comparison key."""
+    """Build a readable figure title like 'group1 vs group2' from a comparison key."""
     group_1, group_2 = split_comparison_key(comparison_key, separator)
     if not group_2:
-        return f"{base_title} {group_1}"
-    return f"{base_title} {group_1} vs {group_2}"
+        return group_1
+    return f"{group_1} vs {group_2}"
 
 
 def build_color_map(

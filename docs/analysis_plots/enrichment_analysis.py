@@ -138,7 +138,7 @@ static_fig = get_enrichment_plot_mpl(
     group="direction",
     width=900,
     height=500,
-    title="Enrichment manual",
+    title="Control vs. 10 µm sulforaphane (manual)",
     cmap="viridis_r",  # points are colored by adjusted p-value, shapes by group
 )
 print(
@@ -188,7 +188,7 @@ interactive_fig = get_enrichment_plot_plotly(
     color_continuous_scale="Viridis_r",
     color_title="-log10(padj)",
     log_x=True,
-    title="Enrichment manual",
+    title="Control vs. 10 µm sulforaphane (manual)",
     x_title="'Lower bound of odds ratio (log scale)'",
     y_title="Enriched terms",
     width=790,

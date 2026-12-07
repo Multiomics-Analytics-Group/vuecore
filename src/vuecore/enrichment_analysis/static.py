@@ -70,7 +70,7 @@ def get_enrichment_plot_mpl(
     group: str | None,
     width: int,
     height: int,
-    title: str,
+    title: str | None = None,
     col_x: str = "x",
     col_color: str = "neg_log10_padj",
     col_markersize: str = "foreground",
@@ -94,8 +94,8 @@ def get_enrichment_plot_mpl(
         `col_color`, `col_markersize`, 'terms' (used as y tick labels) and, if
         `group` is given, the grouping column.
     comparison_key : str
-        Comparison identifier of the form 'group1~group2', appended to `title`
-        as 'group1 vs group2'. A key without the separator is appended as is.
+        Comparison identifier of the form 'group1~group2', used for the default
+        title 'group1 vs group2'. A key without the separator is used as is.
     group : str, optional
         Column to assign marker shapes and legend entries by, e.g. 'direction'.
         Pass None to draw all points with the same marker and no legend.
@@ -103,8 +103,9 @@ def get_enrichment_plot_mpl(
         Plot width in pixels at 100 DPI.
     height : int
         Plot height in pixels at 100 DPI.
-    title : str
-        Base title, combined with `comparison_key` into the figure title.
+    title : str, optional
+        Figure title. By default it is derived from `comparison_key` as
+        'group1 vs group2'; a given title replaces it.
     col_x : str, optional
         Column with the x values.
     col_color : str, optional
@@ -185,7 +186,9 @@ def get_enrichment_plot_mpl(
     ax.set_yticklabels(df["terms"])
     ax.set_xlabel(x_label)
     ax.set_ylabel("Enriched terms")
-    ax.set_title(format_comparison_title(title, comparison_key))
+    if title is None:
+        title = format_comparison_title(comparison_key)
+    ax.set_title(title)
     ax.grid(axis="x", linestyle="--", linewidth=0.5, alpha=0.4)
     ax.set_axisbelow(True)
     ax.invert_yaxis()
@@ -200,7 +203,7 @@ def get_enrichment_plot(
     comparison: str | None = None,
     width: int = 700,
     height: int = 500,
-    title: str = "Enrichment",
+    title: str | None = None,
     x: str | None = None,
     cmap: str = "viridis_r",
     legend_marker_size: float = 14,
@@ -223,7 +226,8 @@ def get_enrichment_plot(
     height : int, optional
         Plot height.
     title : str, optional
-        Base title for the plot.
+        Plot title. By default 'group1 vs group2' of the selected comparison;
+        a given title replaces it.
     x : {'odds_ratio_lower', 'padj'}, optional
         Value on the x-axis. 'odds_ratio_lower' shows the lower bound of the
         odds ratio on a log10 scale and ranks the terms by it (rows with a
@@ -279,8 +283,6 @@ if __name__ == "__main__":
     fname = "/Users/heweb/Documents/repos/vuecore/tests/data/enrichment_analysis.csv"
     enrichment_results = pd.read_csv(fname, index_col=0)
 
-    figure = get_enrichment_plot(
-        enrichment_results, width=1500, height=800, title="Enrichment"
-    )
+    figure = get_enrichment_plot(enrichment_results, width=1500, height=800)
 
 # %%
