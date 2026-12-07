@@ -21,7 +21,7 @@ from vuecore.enrichment_analysis.common import (
 )
 
 DEFAULT_DPI = 100
-DIRECTION_MARKERS = ["o", "s", "^", "D", "v", "P"]
+DIRECTION_MARKERS = ["o", "D", "s", "x", "+"]
 
 logger = getLogger(__name__)
 
