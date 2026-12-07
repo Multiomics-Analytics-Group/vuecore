@@ -36,6 +36,7 @@ __all__ = [
     "enrichment_analysis",
     "plots",
     "static",
+    "interactive",
 ]
 # viz and wgcna are legacy Dash modules still to be broken down; they stay
 # importable but are left out of the public surface.
