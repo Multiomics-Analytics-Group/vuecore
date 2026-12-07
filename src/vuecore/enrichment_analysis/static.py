@@ -6,6 +6,7 @@ from logging import getLogger
 import matplotlib.axes
 import matplotlib.colors
 import matplotlib.figure
+import matplotlib.legend
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -59,9 +60,49 @@ def set_legend_marker_size(ax: matplotlib.axes.Axes, size: float = 14) -> None:
     legend = ax.get_legend()
     if legend is None:
         return
+    _set_marker_size(legend, size)
+
+
+def _set_marker_size(legend: matplotlib.legend.Legend, size: float) -> None:
     for handle in legend.legend_handles:
         # `s` of `Axes.scatter` is an area in points squared
         handle.set_sizes([size**2])
+
+
+def _add_title_and_legend(
+    fig: matplotlib.figure.Figure,
+    ax: matplotlib.axes.Axes,
+    title: str,
+    legend_marker_size: float,
+) -> None:
+    """Put the title on top of the figure and the legend in one row below it.
+
+    Both span the full figure width, as the axes alone are narrowed by the term
+    labels. The constrained layout is restricted to the space below them. They
+    stay "in layout", so a tight bounding box (``bbox_inches="tight"``, as used
+    by notebooks) does not crop them; the constrained layout itself ignores
+    both a figure text and a figure legend not placed "outside".
+    """
+    title_text = fig.text(0.5, 0.99, title, ha="center", va="top", fontsize="large")
+    handles, labels = ax.get_legend_handles_labels()
+    renderer = fig.canvas.get_renderer()
+    to_figure = fig.transFigure.inverted()
+    title_bottom = to_figure.transform(title_text.get_window_extent(renderer))[0, 1]
+    legend = fig.legend(
+        handles,
+        labels,
+        loc="upper center",
+        bbox_to_anchor=(0.5, title_bottom),
+        ncols=len(labels),
+        frameon=False,
+    )
+    _set_marker_size(legend, legend_marker_size)
+    # legend markers should not carry a data color
+    for handle in legend.legend_handles:
+        handle.set_array(None)  # otherwise the colormap overrides the color
+        handle.set_facecolor("lightgrey")
+    legend_bottom = to_figure.transform(legend.get_window_extent(renderer))[0, 1]
+    fig.get_layout_engine().set(rect=(0, 0, 1, legend_bottom))
 
 
 def get_enrichment_plot_mpl(
@@ -133,7 +174,10 @@ def get_enrichment_plot_mpl(
     """
     fig_width = width / DEFAULT_DPI
     fig_height = height / DEFAULT_DPI
-    fig, ax = plt.subplots(figsize=(fig_width, fig_height), dpi=DEFAULT_DPI)
+    # constrained layout fits term labels and color bar into the figure
+    fig, ax = plt.subplots(
+        figsize=(fig_width, fig_height), dpi=DEFAULT_DPI, layout="constrained"
+    )
 
     y_positions = np.arange(len(df))
     marker_sizes = np.asarray(_scale_marker_sizes(df[col_markersize]), dtype=float)
@@ -168,13 +212,6 @@ def get_enrichment_plot_mpl(
                 label=group_value,
                 **scatter_kwargs,
             )
-        ax.legend(loc="best", frameon=False)
-        set_legend_marker_size(ax, legend_marker_size)
-        # legend markers should not carry a data color
-        legend = ax.get_legend()
-        if legend is not None:
-            for handle in legend.legend_handles:
-                handle.set_facecolor("lightgrey")
     if len(df):
         fig.colorbar(mappable, ax=ax, label=color_label)
     if log_x:
@@ -188,11 +225,13 @@ def get_enrichment_plot_mpl(
     ax.set_ylabel("Enriched terms")
     if title is None:
         title = format_comparison_title(comparison_key)
-    ax.set_title(title)
+    if group is None:
+        ax.set_title(title)
+    else:
+        _add_title_and_legend(fig, ax, title, legend_marker_size)
     ax.grid(axis="x", linestyle="--", linewidth=0.5, alpha=0.4)
     ax.set_axisbelow(True)
     ax.invert_yaxis()
-    fig.tight_layout()
     return fig
 
 
