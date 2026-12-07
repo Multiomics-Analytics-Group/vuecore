@@ -168,23 +168,31 @@ interactive_fig
 # %%
 help(get_enrichment_plot_plotly)
 
+# %% [markdown]
+# Same settings as the automatic call above: lower bound of the odds ratio on a log
+# x-axis, points colored by -log10(padj) and marker shapes by direction.
+
 # %%
+df["neg_log10_padj"] = -np.log10(df["padj"])
+
 interactive_fig = get_enrichment_plot_plotly(
-    df,
-    x="x",
+    # terms are ranked by the lower bound of the odds ratio, as in the automatic call
+    df.sort_values(by=["direction", "odds_ratio_lower"], ascending=False),
+    x="odds_ratio_lower",
     y="terms",
     group="direction",
     symbol="direction",
     size="foreground",
+    hovering_cols=["odds_ratio", "odds_ratio_lower", "foreground", "pvalue", "padj"],
+    color_continuous="neg_log10_padj",
+    color_continuous_scale="Viridis_r",
+    color_title="-log10(padj)",
+    log_x=True,
     title="Enrichment manual",
-    x_title="-log10(pvalue)",
+    x_title="'Lower bound of odds ratio (log scale)'",
     y_title="Enriched terms",
     width=790,
     height=500,
-    colors={
-        "upregulated in control": "pink",
-        "upregulated in 10um sulforaphane": "green",
-    },
 )
 print(
     f"Interactive figure size (pixels): {interactive_fig.layout.width} x {interactive_fig.layout.height}"
