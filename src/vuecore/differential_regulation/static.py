@@ -165,9 +165,9 @@ def get_differential_regulation_plot(
     Parameters
     ----------
     data : DataFrame[AnovaSchema], DataFrame[AnovaSchemaMultiGroup] or DataFrame[AncovaSchema]
-        Differential regulation results validated against `AnovaSchema` (two
-        groups) or `AnovaSchemaMultiGroup`, with the feature identifiers in the
-        index. Comparisons are given by the 'group1' and 'group2' columns.
+        Differential regulation results validated against `AnovaSchema` (two groups) or
+        `AnovaSchemaMultiGroup`, with the feature identifiers in the 'identifier' column.
+        Comparisons are given by the 'group1' and 'group2' columns.
     comparison : str, optional
         Comparison to plot as 'group1~group2'. Required when more than one
         comparison is present; inferred automatically when there is only one.
@@ -229,7 +229,7 @@ if __name__ == "__main__":
     from pathlib import Path
 
     fname = Path(__file__).resolve().parents[3] / "tests/data/differential_analysis.csv"
-    results = pd.read_csv(fname, index_col=0)
+    results = pd.read_csv(fname)
 
     figure = get_differential_regulation_plot(results, comparison="WT~rapZE227Stop")
     figure = get_differential_regulation_plot(

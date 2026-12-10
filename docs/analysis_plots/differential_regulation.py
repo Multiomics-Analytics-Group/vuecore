@@ -40,7 +40,7 @@ from vuecore.differential_regulation.static import (
 # %% [markdown]
 # # Load example data
 # - compatible with the `AnovaSchemaMultiGroup` type in acore.types
-# - feature identifiers are in the index
+# - feature identifiers are in the `identifier` column
 # - several comparisons are in the table (`group1` and `group2` columns)
 
 # %% tags=["hide-input"]

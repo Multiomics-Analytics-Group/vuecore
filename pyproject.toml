@@ -42,7 +42,7 @@ dependencies = [
   "cyjupyter",
   "nltk",
   "webweb",
-  "acore>=0.4.0",
+  "acore>=0.4.1",
   "dash-cytoscape",
   "pydantic",
   "nbformat>=4.2.0",
