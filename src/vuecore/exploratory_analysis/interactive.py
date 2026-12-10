@@ -12,10 +12,10 @@ from pandera.typing.pandas import DataFrame
 from plotly.subplots import make_subplots
 
 from vuecore.exploratory_analysis.common import (
-    DEFAULT_X_TITLE,
     SAMPLE_QC_METRICS,
     iter_groups,
     resolve_metrics,
+    resolve_x_title,
     validate_sample_qc,
 )
 
@@ -28,7 +28,8 @@ def get_sample_qc_plot_plotly(
     group: str | None = None,
     text: str | None = None,
     colors: dict[str, str] | None = None,
-    x_title: str = DEFAULT_X_TITLE,
+    acquisition_order: str | None = None,
+    x_title: str | None = None,
     title: str | None = None,
     height: int | None = None,
     width: int | None = None,
@@ -36,8 +37,8 @@ def get_sample_qc_plot_plotly(
     """Plot per-sample metrics in stacked panels with linked x-axes.
 
     Works with any DataFrame holding one row per sample. The x-axis uses
-    zero-based row positions in the supplied order, so sort the data beforehand to
-    show e.g. the injection order.
+    zero-based row positions in the supplied order, or the values of the
+    `acquisition_order` column if given.
 
     Parameters
     ----------
@@ -53,8 +54,12 @@ def get_sample_qc_plot_plotly(
     colors : dict[str, str], optional
         Colors keyed by group labels as shown in the legend. Groups without an
         assigned color use the default palette.
+    acquisition_order : str, optional
+        Column with the acquisition order of the samples. If given,
+        it is used as x-axis position and samples are sorted by it.
     x_title : str, optional
-        Title of the shared x-axis.
+        Title of the shared x-axis. Defaults to the `acquisition_order` column name
+        if given, else 'Sample index'.
     title : str, optional
         Title of the figure.
     height : int, optional
@@ -68,11 +73,18 @@ def get_sample_qc_plot_plotly(
         The stacked metric panels.
     """
     metrics = resolve_metrics(metrics)
+    x_title = resolve_x_title(x_title, acquisition_order)
     n_rows = len(metrics)
     fig = make_subplots(
         rows=n_rows, cols=1, shared_xaxes=True, vertical_spacing=0.16 / n_rows
     )
-    groups = iter_groups(data, group=group, text=text, colors=colors)
+    groups = iter_groups(
+        data,
+        group=group,
+        text=text,
+        colors=colors,
+        acquisition_order=acquisition_order,
+    )
     for group_index, (label, color, points) in enumerate(groups):
         for row, (metric, y_title) in enumerate(metrics.items(), start=1):
             measured = points.dropna(subset=[metric])
@@ -118,6 +130,7 @@ def get_sample_qc_plot_plotly(
 # acore related plotting function using a defined type in acore.types
 def get_sample_qc_plot(
     data: DataFrame[SampleQCSchema],
+    acquisition_order: str | None = None,
     colors: dict[str, str] | None = None,
     title: str | None = None,
     height: int = 500,
@@ -132,6 +145,10 @@ def get_sample_qc_plot(
         Output of ``acore.exploratory_analysis.qc.sample_qc``. The x-axis uses
         zero-based row positions in the supplied order. The original index
         labels appear on hover.
+    acquisition_order : str, optional
+        Column in `data` with the acquisition order of the samples,
+        e.g. joined to the ``sample_qc`` output. If given, it is used as x-axis
+        position and title, and samples are sorted by it.
     colors : dict[str, str], optional
         Colors keyed by group labels as shown in the legend. Groups without an
         assigned color use the default palette.
@@ -160,6 +177,7 @@ def get_sample_qc_plot(
         metrics=SAMPLE_QC_METRICS,
         group="group",
         colors=colors,
+        acquisition_order=acquisition_order,
         title=title,
         height=height,
         width=width,
@@ -174,9 +192,11 @@ if __name__ == "__main__":
     from acore.exploratory_analysis.qc import sample_qc
 
     fname = Path(__file__).resolve().parents[3] / "tests/data/sample_qc_data.csv"
-    qc_results = sample_qc(pd.read_csv(fname, index_col="sample"))
+    intensities = pd.read_csv(fname, index_col="sample")
+    acquisition_order = intensities.pop("acquisition_order")
+    qc_results = sample_qc(intensities).join(acquisition_order)
 
-    figure = get_sample_qc_plot(qc_results)
+    figure = get_sample_qc_plot(qc_results, acquisition_order="acquisition_order")
     figure.show()
 
 # %%
