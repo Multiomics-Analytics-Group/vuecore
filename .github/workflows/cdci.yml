@@ -7,28 +7,40 @@ on:
     branches: [main]
   release:
     types: [published]
-    
+
 jobs:
-  format:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: psf/black@stable
-  lint:
-    name: Lint with ruff
+  lint-format:
+    name: Lint and format with ruff
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
       - name: Install ruff
-        run: | 
+        run: |
           pip install ruff
-      - name: Lint with ruff  
+      - name: Lint with ruff (includes import sorting)
         run: |
           ruff check src
+      - name: Check formatting with ruff
+        run: |
+          ruff format --check .
+  notebooks-stripped:
+    name: Check notebook outputs are stripped
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pre-commit
+        run: |
+          pip install pre-commit
+      - name: Strip notebook outputs (exclusions in .pre-commit-config.yaml)
+        run: |
+          pre-commit run nbstripout --all-files --show-diff-on-failure
   test:
     name: Test
     runs-on: ubuntu-latest
@@ -41,8 +53,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-          cache: 'pip' # caching pip dependencies
-          cache-dependency-path: '**/pyproject.toml'
+          cache: "pip" # caching pip dependencies
+          cache-dependency-path: "**/pyproject.toml"
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
@@ -59,7 +71,7 @@ jobs:
       - name: Checkout main branch
         uses: actions/checkout@v4
         with:
-          ref: main 
+          ref: main
 
       - name: Update CHANGELOG.md
         uses: rhysd/changelog-from-release/action@v3
@@ -79,11 +91,12 @@ jobs:
       id-token: write
     needs:
       - test
+      - lint-format
     runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v4
-  
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"

@@ -78,6 +78,20 @@ Issues = "https://github.com/Multiomics-Analytics-Group/vuecore/issues"
 Documentation = "https://analytics-core.readthedocs.io/"
 
 
+[tool.ruff]
+# https://docs.astral.sh/ruff/rules/#flake8-bandit-s
+
+[tool.ruff.lint]
+# https://docs.astral.sh/ruff/tutorial/#rule-selection
+# 1. Enable flake8-bugbear (`B`) rules
+# 2. Enable pycodestyle (`E`) errors and (`W`) warnings
+# 3. Pyflakes (`F`) errors
+# 4. Enable isort (`I`) rules: import sorting (replaces the isort package)
+# extend-select = ["E", "W", "F", "B"]
+extend-select = ["I"] # default rules (E4, E7, E9, F) plus import sorting
+# Ignore line length errors:
+# ignore = ["E501"]
+
 [build-system]
 requires = ["setuptools", "setuptools_scm>=8"]
 build-backend = "setuptools.build_meta"

@@ -195,15 +195,18 @@ Here is an example of a test script for the `calculate_average` function:
 import pytest
 from vuecore.utils import calculate_average
 
+
 def test_calculate_average_basic():
     """Test basic average calculation with positive numbers."""
     result = calculate_average([1.0, 2.0, 3.0, 4.0])
     assert result == 2.5
 
+
 def test_calculate_average_single_value():
     """Test average calculation with a single value."""
     result = calculate_average([5.0])
     assert result == 5.0
+
 
 def test_calculate_average_empty_list():
     """Test average calculation with empty list raises appropriate error."""
