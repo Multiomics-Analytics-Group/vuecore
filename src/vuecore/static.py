@@ -5,7 +5,7 @@ from vuecore.exploratory_analysis.static import get_sample_qc_plot
 
 __all__ = [
     "get_differential_regulation_plot",
-    "get_enrichment_plot",
     "get_embedding_plot",
+    "get_enrichment_plot",
     "get_sample_qc_plot",
 ]

@@ -87,9 +87,9 @@ def test_basic_line_plot(sample_line_df: pd.DataFrame, tmp_path: Path, ext: str)
     # Assertions to verify plot creation and file output
     assert fig is not None, "Figure object should not be None."
     assert output_path.exists(), f"Output file should exist: {output_path}"
-    assert (
-        output_path.stat().st_size > 0
-    ), f"Output file should not be empty: {output_path}"
+    assert output_path.stat().st_size > 0, (
+        f"Output file should not be empty: {output_path}"
+    )
 
 
 @pytest.mark.parametrize("ext", ["png", "svg", "html", "json"])
@@ -121,6 +121,6 @@ def test_advanced_line_plot(sample_line_df: pd.DataFrame, tmp_path: Path, ext: s
     # Assertions to verify plot creation and file output
     assert fig is not None, "Figure object should not be None."
     assert output_path.exists(), f"Output file should exist: {output_path}"
-    assert (
-        output_path.stat().st_size > 0
-    ), f"Output file should not be empty: {output_path}"
+    assert output_path.stat().st_size > 0, (
+        f"Output file should not be empty: {output_path}"
+    )
