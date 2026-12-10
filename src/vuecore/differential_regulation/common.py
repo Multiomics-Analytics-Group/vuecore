@@ -28,9 +28,9 @@ def validate_differential_regulation(
 ) -> pd.DataFrame:
     """Validate against the two- or multi-group schema, depending on the columns.
 
-    Results of an ANOVA with more than two groups carry the 'posthoc ...' columns
-    and are validated against `AnovaSchemaMultiGroup`, all others against
-    `AnovaSchema`. Feature identifiers are expected in the index.
+    Results of an ANOVA with more than two groups carry the 'posthoc ...' columns and are
+    validated against `AnovaSchemaMultiGroup`, all others against `AnovaSchema`. Feature
+    identifiers are expected in the 'identifier' column.
     """
     if "posthoc Paired" in data.columns:
         return AnovaSchemaMultiGroup.validate(data)
@@ -125,15 +125,16 @@ def prepare_comparison_data(
 ) -> tuple[pd.DataFrame, str, str, str]:
     """Validate results and select one comparison, annotated for plotting.
 
-    Adds a 'regulation' column (see `assign_regulation`) and a 'label' column with the
-    feature names of the `top_n` smallest p-values (see `label_top_n`). Post-hoc
-    columns are used when present, i.e. for results of an ANOVA with more than two
-    groups.
+    The 'identifier' column is moved to the index. Adds a 'regulation' column (see
+    `assign_regulation`) and a 'label' column with the feature names of the `top_n`
+    smallest p-values (see `label_top_n`). Post-hoc columns are used when present, i.e.
+    for results of an ANOVA with more than two groups.
 
     Parameters
     ----------
     data : pd.DataFrame
-        Differential regulation results, with the feature identifiers in the index.
+        Differential regulation results, with the feature identifiers in the 'identifier'
+        column.
     comparison : str, optional
         Comparison to select as 'group1~group2'. Required when more than one
         comparison is present; inferred automatically when there is only one.
@@ -150,7 +151,8 @@ def prepare_comparison_data(
     ValueError
         If `comparison` is missing although several are available, or is unknown.
     """
-    df, col_comparison = add_comparison_column(validate_differential_regulation(data))
+    df = validate_differential_regulation(data).set_index("identifier")
+    df, col_comparison = add_comparison_column(df)
     col_rejected = (
         "posthoc rejected" if "posthoc rejected" in df.columns else "rejected"
     )

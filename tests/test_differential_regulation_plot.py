@@ -22,7 +22,7 @@ PLOT_FUNCTIONS = [
 @pytest.fixture
 def diff_df() -> pd.DataFrame:
     data_path = Path(__file__).parent / "data" / "differential_analysis.csv"
-    return pd.read_csv(data_path, index_col=0)
+    return pd.read_csv(data_path)
 
 
 @pytest.fixture
