@@ -104,7 +104,7 @@ def get_volcano_plot_plotly(
         Columns in `data` that will be shown when hovering over a dot.
     text : str, optional
         Column in `data` with the text shown next to each dot, empty strings
-        are not shown.
+        and missing values are not shown.
     title : str, optional
         Title of the figure.
     x_title : str, optional
@@ -132,6 +132,11 @@ def get_volcano_plot_plotly(
     ...     data, x="log2FC", y="-log10 pvalue", group="regulation"
     ... )
     """
+    if text is not None:
+        # plotly draws a missing label as "nan"; a table read from a file holds
+        # NaN, not "", for a missing label
+        labels_without_missing = data[text].fillna("")
+        data = data.assign(**{text: labels_without_missing})
     figure = px.scatter(
         data,
         x=x,
