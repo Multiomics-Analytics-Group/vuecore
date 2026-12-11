@@ -67,6 +67,8 @@ data.head()
 # Both return the sample coordinates in the columns `x` and `y`, together with `group` and
 # the annotation columns. The PCA additionally returns the loadings of each feature and
 # the explained variance, and both return an `annotation` with the axis titles.
+# The plotting functions take the UMAP result as `run_umap` returns it, whether that is
+# the table itself or a dictionary holding it under `"umap"` (older acore versions).
 
 # %%
 (components, loadings, explained_variance), pca_annotation = run_pca(
@@ -84,8 +86,7 @@ loadings
 
 # %%
 umap_result, umap_annotation = run_umap(data, group="group", annotation_cols=[])
-umap_components = umap_result["umap"]
-umap_components
+umap_result
 
 # %% [markdown]
 # # Embedding Plot (Static)
@@ -118,7 +119,7 @@ print(
 
 # %%
 static_fig = get_embedding_plot_static(
-    umap_components,
+    umap_result,
     annotation=umap_annotation,
     title="UMAP",
     colors=["pink", "orange", "teal"],
@@ -178,7 +179,7 @@ interactive_fig
 
 # %%
 interactive_fig = get_embedding_plot_interactive(
-    umap_components,
+    umap_result,
     annotation=umap_annotation,
     title="UMAP",
     width=790,
