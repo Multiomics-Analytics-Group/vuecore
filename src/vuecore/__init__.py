@@ -30,6 +30,7 @@ __all__ = [
     "EngineType",
     "PlotType",
     "__version__",
+    "decomposition",
     "differential_regulation",
     "dimensionality_reduction",
     "engines",

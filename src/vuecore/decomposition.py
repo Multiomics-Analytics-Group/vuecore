@@ -9,6 +9,8 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import sklearn.decomposition
 
+__all__ = ["pca_grid", "plot_explained_variance"]
+
 
 def plot_explained_variance(
     pca: sklearn.decomposition.PCA, ax: matplotlib.axes.Axes | None = None
