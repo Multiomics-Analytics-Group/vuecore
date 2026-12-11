@@ -10,8 +10,8 @@ from .plot_builder import build_plot
 from .theming import apply_box_theme
 
 # Define parameters handled by the theme script
+# boxmode is left to px.box, which applies it
 THEMING_PARAMS = [
-    "boxmode",
     "log_x",
     "log_y",
     "range_x",
