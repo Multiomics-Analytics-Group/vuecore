@@ -75,8 +75,8 @@ def get_volcano_plot_mpl(
         Column in `data` with the groups - translates into colors and legend
         entries. Without it, all points share one color and there is no legend.
     text : str, optional
-        Column in `data` with the text shown next to each dot, empty strings are
-        not shown.
+        Column in `data` with the text shown next to each dot, empty strings and
+        missing values are not shown.
     title : str, optional
         Title of the figure.
     x_title : str, optional
@@ -125,7 +125,8 @@ def get_volcano_plot_mpl(
             set_legend_marker_size(ax, legend_marker_size)
     if text is not None:
         for x_value, y_value, label in zip(data[x], data[y], data[text]):
-            if label:
+            # a table read from a file holds NaN, not "", for a missing label
+            if pd.notna(label) and label != "":
                 ax.annotate(
                     label,
                     (x_value, y_value),
