@@ -8,8 +8,8 @@ from .plot_builder import build_plot
 from .theming import apply_violin_theme
 
 # Define parameters handled by the theme script
+# violinmode is left to px.violin, which applies it
 THEMING_PARAMS = [
-    "violinmode",
     "log_x",
     "log_y",
     "range_x",

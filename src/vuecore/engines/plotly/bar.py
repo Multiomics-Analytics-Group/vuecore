@@ -10,9 +10,9 @@ from .plot_builder import build_plot
 from .theming import apply_bar_theme
 
 # Define parameters handled by the theme script
+# barmode is left to px.bar, which applies it
 THEMING_PARAMS = [
     "opacity",
-    "barmode",
     "log_x",
     "log_y",
     "range_x",
