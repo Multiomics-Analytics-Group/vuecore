@@ -73,8 +73,9 @@ def add_loadings_plotly(
     y: str = "y",
     value: str | None = "value",
     color: str = DEFAULT_LOADING_COLOR,
+    label: str | None = None,
 ) -> None:
-    """Draw loadings as lines from the origin, labelled by the index.
+    """Draw loadings as lines from the origin, labelled by the index or `label`.
 
     Parameters
     ----------
@@ -82,15 +83,19 @@ def add_loadings_plotly(
         Figure to update in place.
     loadings : pd.DataFrame
         Loadings in the plot's coordinates, one row per feature. The index is
-        used as label.
+        used as label unless `label` names a column.
     x, y : str, optional
         Columns in `loadings` with the arrow end points.
     value : str, optional
         Column in `loadings` shown when hovering over an arrow.
     color : str, optional
         Color of the lines and labels.
+    label : str, optional
+        Column in `loadings` with the feature names to label the lines with.
+        Defaults to the index.
     """
-    for feature, row in loadings.iterrows():
+    for index_value, row in loadings.iterrows():
+        feature = index_value if label is None else row[label]
         hover_text = str(feature)
         if value is not None:
             hover_text += f" loading: {row[value]:.2f}"
@@ -130,6 +135,7 @@ def get_embedding_plot_plotly(
     width: int = 800,
     colors: dict[str, str] | None = None,
     legend_marker_size: float | None = 14,
+    loadings_label: str | None = None,
 ) -> go.Figure:
     """
     Plot samples in two dimensions, optionally with loadings as a biplot.
@@ -150,7 +156,8 @@ def get_embedding_plot_plotly(
     loadings : pd.DataFrame, optional
         Loadings drawn as lines from the origin, already scaled to the
         coordinates of `data`. Needs the columns `x` and `y`, and 'value' which
-        is shown when hovering. The index is used as label.
+        is shown when hovering. The index is used as label unless
+        `loadings_label` names a column.
     title : str, optional
         Title of the figure.
     x_title : str, optional
@@ -166,6 +173,10 @@ def get_embedding_plot_plotly(
     legend_marker_size : float, optional
         Fixed marker size (in pixels) for the legend entries. Pass `None` to let
         the legend follow the plotted markers.
+    loadings_label : str, optional
+        Column in `loadings` with the feature names to label the loadings with,
+        e.g. for loadings read from a file whose index is 0, 1, ... Defaults to
+        the index of `loadings`.
 
     Returns
     -------
@@ -193,7 +204,12 @@ def get_embedding_plot_plotly(
     )
     if loadings is not None:
         add_loadings_plotly(
-            figure, loadings, x=x, y=y, value="value" if "value" in loadings else None
+            figure,
+            loadings,
+            x=x,
+            y=y,
+            value="value" if "value" in loadings else None,
+            label=loadings_label,
         )
     figure.update_layout(
         title=title,
