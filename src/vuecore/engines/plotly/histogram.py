@@ -8,11 +8,9 @@ from .plot_builder import build_plot
 from .theming import apply_histogram_theme
 
 # Define parameters handled by the theme script
+# barmode, barnorm and histnorm are left to px.histogram, which applies them
 THEMING_PARAMS = [
     "opacity",
-    "barmode",
-    "barnorm",
-    "histnorm",
     "log_x",
     "log_y",
     "range_x",
