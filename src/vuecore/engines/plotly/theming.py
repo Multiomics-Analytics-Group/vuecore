@@ -9,7 +9,7 @@ from vuecore.schemas.basic.violin import ViolinConfig
 from vuecore.schemas.plotly_base import PlotlyBaseConfig
 
 
-def _get_axis_title(config: PlotlyBaseConfig, axis: str) -> str:
+def _get_axis_title(config: PlotlyBaseConfig, axis: str) -> str | None:
     """
     Helper function to get axis title from configuration with appropriate fallbacks.
 
@@ -17,6 +17,9 @@ def _get_axis_title(config: PlotlyBaseConfig, axis: str) -> str:
     1. Explicit axis title if provided in configuration
     2. Label mapping from configuration if available
     3. Title-cased column name as fallback
+
+    For a list of columns (wide-form data) without an explicit title, `None` is
+    returned so the figure keeps the title Plotly Express gave it.
 
     Parameters
     ----------
@@ -27,8 +30,9 @@ def _get_axis_title(config: PlotlyBaseConfig, axis: str) -> str:
 
     Returns
     -------
-    str
-        The appropriate title for the specified axis.
+    str or None
+        The appropriate title for the specified axis, or `None` to keep the
+        figure's own title.
     """
     axis_title_attr = f"{axis}_title"
     axis_value_attr = axis
@@ -36,6 +40,10 @@ def _get_axis_title(config: PlotlyBaseConfig, axis: str) -> str:
     # Use explicit title if provided
     if getattr(config, axis_title_attr):
         return getattr(config, axis_title_attr)
+
+    # Several columns (wide-form data) share one axis: keep Plotly's own title
+    if isinstance(getattr(config, axis_value_attr), list):
+        return None
 
     # Use label mapping if available
     if config.labels and getattr(config, axis_value_attr):

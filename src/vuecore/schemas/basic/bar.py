@@ -27,6 +27,13 @@ class BarConfig(PlotlyBaseConfig):
     model_config = ConfigDict(extra="allow")
 
     # Data Mapping
+    y: str | list[str] | None = Field(
+        None,
+        description=(
+            "Column for y-axis values, or a list of columns for wide-form data "
+            "(one bar trace per column)."
+        ),
+    )
     pattern_shape: str | None = Field(
         None, description="Column to assign pattern shapes to bars."
     )
