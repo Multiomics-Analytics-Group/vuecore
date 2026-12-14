@@ -15,6 +15,7 @@ from acore.types.differential_analysis import (
 from pandera.typing.pandas import DataFrame
 
 from vuecore.differential_regulation.common import (
+    Deseq2Schema,
     build_color_map,
     format_comparison_title,
     prepare_comparison_data,
@@ -149,6 +150,7 @@ def get_differential_regulation_plot(
         DataFrame[AnovaSchema]
         | DataFrame[AnovaSchemaMultiGroup]
         | DataFrame[AncovaSchema]
+        | DataFrame[Deseq2Schema]
     ),
     comparison: str | None = None,
     top_n: int = 20,
@@ -164,10 +166,12 @@ def get_differential_regulation_plot(
 
     Parameters
     ----------
-    data : DataFrame[AnovaSchema], DataFrame[AnovaSchemaMultiGroup] or DataFrame[AncovaSchema]
-        Differential regulation results validated against `AnovaSchema` (two groups) or
-        `AnovaSchemaMultiGroup`, with the feature identifiers in the 'identifier' column.
-        Comparisons are given by the 'group1' and 'group2' columns.
+    data : DataFrame[AnovaSchema], DataFrame[AnovaSchemaMultiGroup],
+    DataFrame[AncovaSchema] or DataFrame[Deseq2Schema]
+        Differential regulation results validated against `AnovaSchema` (two groups),
+        `AnovaSchemaMultiGroup`, `AncovaSchema` or `Deseq2Schema` (acore's `run_deseq2`),
+        with the feature identifiers in the 'identifier' column. Comparisons are given by
+        the 'group1' and 'group2' columns.
     comparison : str, optional
         Comparison to plot as 'group1~group2'. Required when more than one
         comparison is present; inferred automatically when there is only one.
