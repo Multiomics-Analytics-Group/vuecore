@@ -59,7 +59,7 @@ if not Path(data_file).exists():
 
 intensities = pd.read_csv(data_file, index_col="sample")
 acquisition_order = intensities.pop("acquisition_order")
-qc_results = sample_qc(intensities).join(acquisition_order)
+qc_results = sample_qc(intensities, group="group").join(acquisition_order)
 qc_results
 
 # %% [markdown]

@@ -41,7 +41,7 @@ def intensities():
 @pytest.fixture
 def sample_qc(intensities):
     acquisition_order = intensities.pop("acquisition_order")
-    return compute_sample_qc(intensities).join(acquisition_order)
+    return compute_sample_qc(intensities, group="group").join(acquisition_order)
 
 
 def test_interactive_sample_qc_uses_shared_row_positions(sample_qc):
