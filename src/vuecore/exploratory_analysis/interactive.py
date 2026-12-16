@@ -168,7 +168,7 @@ def get_sample_qc_plot(
 
     Examples
     --------
-    >>> figure = get_sample_qc_plot(sample_qc(intensities))
+    >>> figure = get_sample_qc_plot(sample_qc(intensities, group="group"))
     """
     if kwargs:
         logger.info(f"Additional unused kwargs passed to get_sample_qc_plot: {kwargs}")
@@ -194,7 +194,7 @@ if __name__ == "__main__":
     fname = Path(__file__).resolve().parents[3] / "tests/data/sample_qc_data.csv"
     intensities = pd.read_csv(fname, index_col="sample")
     acquisition_order = intensities.pop("acquisition_order")
-    qc_results = sample_qc(intensities).join(acquisition_order)
+    qc_results = sample_qc(intensities, group="group").join(acquisition_order)
 
     figure = get_sample_qc_plot(qc_results, acquisition_order="acquisition_order")
     figure.show()
