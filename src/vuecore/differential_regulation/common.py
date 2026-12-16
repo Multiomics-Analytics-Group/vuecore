@@ -11,6 +11,11 @@ from acore.types.differential_analysis import (
 )
 from pandera.typing.pandas import DataFrame
 
+try:  # added to acore together with acore.differential_regulation.run_deseq2
+    from acore.types.differential_analysis import Deseq2Schema
+except ImportError:  # pragma: no cover - older acore versions
+    Deseq2Schema = None
+
 DEFAULT_COMPARISON_SEPARATOR = "~"
 NOT_REGULATED = "not regulated"
 DEFAULT_NOT_REGULATED_COLOR = "lightgrey"
@@ -24,19 +29,39 @@ def validate_differential_regulation(
         DataFrame[AnovaSchema]
         | DataFrame[AnovaSchemaMultiGroup]
         | DataFrame[AncovaSchema]
+        | DataFrame[Deseq2Schema]
     ),
 ) -> pd.DataFrame:
-    """Validate against the two- or multi-group schema, depending on the columns.
+    """Validate against the schema of the analysis, depending on the columns.
 
     Results of an ANOVA with more than two groups carry the 'posthoc ...' columns and are
-    validated against `AnovaSchemaMultiGroup`, all others against `AnovaSchema`. Feature
-    identifiers are expected in the 'identifier' column.
+    validated against `AnovaSchemaMultiGroup`, ANCOVA results ('coef') against
+    `AncovaSchema`, DESeq2 results ('baseMean') against `Deseq2Schema` and all others
+    against `AnovaSchema`. Feature identifiers are expected in the 'identifier' column.
+
+    Raises
+    ------
+    ImportError
+        If DESeq2 results are passed, but the installed acore has no `Deseq2Schema`.
     """
     if "posthoc Paired" in data.columns:
         return AnovaSchemaMultiGroup.validate(data)
     elif "coef" in data.columns:
         return AncovaSchema.validate(data)
+    elif "baseMean" in data.columns:
+        if Deseq2Schema is None:
+            raise ImportError(
+                "Plotting DESeq2 results needs a version of acore that provides "
+                "acore.types.differential_analysis.Deseq2Schema "
+                "(acore.differential_regulation.run_deseq2). Please update acore."
+            )
+        return Deseq2Schema.validate(data)
     return AnovaSchema.validate(data)
+
+
+def is_deseq2_result(data: pd.DataFrame) -> bool:
+    """Whether `data` are DESeq2 results (acore's `run_deseq2`), based on 'baseMean'."""
+    return "baseMean" in data.columns
 
 
 def add_comparison_column(

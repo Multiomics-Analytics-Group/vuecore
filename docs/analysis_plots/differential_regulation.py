@@ -8,9 +8,10 @@
 # ## Overview
 # For both static and interactive versions of the plots:
 # - show acore related function that checks the input for compatibility
-#   ([`AnovaSchema`](acore.types.AnovaSchema) or
-#   [`AnovaSchemaMultiGroup`](acore.types.AnovaSchemaMultiGroup)) and calls the
-#   backend specific plotting function with the required parameters.
+#   ([`AnovaSchema`](acore.types.AnovaSchema),
+#   [`AnovaSchemaMultiGroup`](acore.types.AnovaSchemaMultiGroup) or, for RNA-seq counts,
+#   `Deseq2Schema`) and calls the backend specific plotting function with the required
+#   parameters.
 # - show manually calling the backend specific plotting function with the required
 #   parameters. For these, the setup of the data is the responsibility of the user. The
 #   function will not check for compatibility and accepts [`DataFrame`s](pandas.DataFrame)
@@ -207,6 +208,40 @@ print(
     f"Interactive figure size (pixels): {interactive_fig.layout.width} x {interactive_fig.layout.height}"
 )
 interactive_fig
+
+# %% [markdown]
+# # Volcano plot of DESeq2 results
+# RNA-seq counts are tested with acore's
+# [`run_deseq2`](acore.differential_regulation.run_deseq2), which returns results of the
+# [`Deseq2Schema`](acore.types.differential_analysis.Deseq2Schema) type. The example
+# compares saccharin-treated _E. coli_ with controls (300 genes of the [acore
+# transcriptomics
+# analysis](https://analytics-core.readthedocs.io/en/latest/analyses/PRJNA1158806_transcriptomics.html),
+# data from [de Dios et al. 2025](https://doi.org/10.1038/s44321-025-00219-1)).
+#
+# - instead of group means, the mean of the normalized counts (`baseMean`) and the
+#   standard error of the log2 fold change (`lfcSE`) are shown when hovering
+# - genes without a p-value (only zero counts) are not drawn
+
+# %% tags=["hide-input"]
+fname = "../../tests/data/differential_analysis_deseq2.csv"
+fname_url = (
+    "https://raw.githubusercontent.com/Multiomics-Analytics-Group/"
+    "vuecore/refs/heads/main/tests/data/differential_analysis_deseq2.csv"
+)
+
+if not Path(fname).exists():
+    fname = fname_url
+deseq2_results = pd.read_csv(fname)
+deseq2_results
+
+# %%
+get_differential_regulation_plot_interactive(
+    deseq2_results, top_n=10, width=790, height=500
+)
+
+# %%
+static_fig = get_differential_regulation_plot_static(deseq2_results, top_n=10)
 
 # %% [markdown]
 # Done.

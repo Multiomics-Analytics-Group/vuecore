@@ -14,8 +14,10 @@ from acore.types.differential_analysis import (
 from pandera.typing.pandas import DataFrame
 
 from vuecore.differential_regulation.common import (
+    Deseq2Schema,
     build_color_map,
     format_comparison_title,
+    is_deseq2_result,
     prepare_comparison_data,
 )
 
@@ -26,6 +28,14 @@ DIFFERENTIAL_HOVERING_COLS = [
     "FC",
     "mean(group1)",
     "mean(group2)",
+    "rejected",
+]
+# DESeq2 results have no group means, but the mean of the normalized counts
+DESEQ2_HOVERING_COLS = [
+    "padj",
+    "FC",
+    "baseMean",
+    "lfcSE",
     "rejected",
 ]
 
@@ -179,6 +189,7 @@ def get_differential_regulation_plot(
         DataFrame[AnovaSchema]
         | DataFrame[AnovaSchemaMultiGroup]
         | DataFrame[AncovaSchema]
+        | DataFrame[Deseq2Schema]
     ),
     comparison: str | None = None,
     top_n: int = 20,
@@ -186,7 +197,7 @@ def get_differential_regulation_plot(
     height: int = 800,
     title: str = "Volcano plot",
     colors: dict[str, str] | list[str] | None = None,
-    hovering_cols: list[str] = DIFFERENTIAL_HOVERING_COLS,
+    hovering_cols: list[str] | None = None,
     legend_marker_size: float | None = 14,
     **kwargs: object,
 ) -> go.Figure:
@@ -195,10 +206,12 @@ def get_differential_regulation_plot(
 
     Parameters
     ----------
-    data : DataFrame[AnovaSchema], DataFrame[AnovaSchemaMultiGroup] or DataFrame[AncovaSchema]
-        Differential regulation results validated against `AnovaSchema` (two groups) or
-        `AnovaSchemaMultiGroup`, with the feature identifiers in the 'identifier' column.
-        Comparisons are given by the 'group1' and 'group2' columns.
+    data : DataFrame[AnovaSchema], DataFrame[AnovaSchemaMultiGroup],
+    DataFrame[AncovaSchema] or DataFrame[Deseq2Schema]
+        Differential regulation results validated against `AnovaSchema` (two groups),
+        `AnovaSchemaMultiGroup`, `AncovaSchema` or `Deseq2Schema`, with the feature
+        identifiers in the 'identifier' column. Comparisons are given by the 'group1' and
+        'group2' columns.
     comparison : str, optional
         Comparison to plot as 'group1~group2'. Required when more than one
         comparison is present; inferred automatically when there is only one.
@@ -214,7 +227,9 @@ def get_differential_regulation_plot(
         Color mapping by regulation label, or two colors for 'upregulated in group1' and
         'upregulated in group2'. Not regulated features are always light grey by default.
     hovering_cols : list, optional
-        Hover columns shown in tooltips.
+        Hover columns shown in tooltips. Default: `DIFFERENTIAL_HOVERING_COLS` ('padj',
+        'FC', 'mean(group1)', 'mean(group2)', 'rejected'), or `DESEQ2_HOVERING_COLS`
+        ('padj', 'FC', 'baseMean', 'lfcSE', 'rejected') for DESeq2 results.
     legend_marker_size : float, optional
         Fixed marker size (in pixels) for the legend entries. Pass `None` to let
         the legend follow the plotted markers.
@@ -238,6 +253,12 @@ def get_differential_regulation_plot(
             f"{kwargs}"
         )
 
+    if hovering_cols is None:
+        hovering_cols = (
+            DESEQ2_HOVERING_COLS
+            if is_deseq2_result(data)
+            else DIFFERENTIAL_HOVERING_COLS
+        )
     df, group1, group2, comparison = prepare_comparison_data(
         data, comparison=comparison, top_n=top_n
     )
