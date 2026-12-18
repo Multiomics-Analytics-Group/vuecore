@@ -319,10 +319,10 @@ def getMedlineAbstracts(idList: list[str], email_entrez: str) -> pd.DataFrame:
     try:
         # dependency in acore?
         from Bio import Entrez, Medline
-    except ImportError:
+    except ImportError as e:
         raise ImportError(
             "Biopython is required to use this function. Please install it using 'pip install biopython'."
-        )
+        ) from e
 
     # TODO: This should probably be changed to the email of the person installing ckg?
     Entrez.email = email_entrez
