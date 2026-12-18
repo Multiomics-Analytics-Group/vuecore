@@ -1,4 +1,5 @@
 from io import StringIO
+from pathlib import Path
 from typing import Protocol
 
 import requests
@@ -50,14 +51,12 @@ def get_clustergrammer_link(
         files = {"file": (fake_filename, file_obj)}
         response = _post_matrix(clustergrammer_url, files, timeout)
     else:
-        try:
-            file_obj = open(filename)
-        except FileNotFoundError as err:
+        if not Path(filename).is_file():
             raise FileNotFoundError(
                 f"Cannot upload the matrix to Clustergrammer: file '{filename}' "
                 "does not exist. Check the path passed as `filename`."
-            ) from err
-        with file_obj:
+            )
+        with open(filename) as file_obj:
             response = _post_matrix(clustergrammer_url, {"file": file_obj}, timeout)
     link = response.text
     return link
