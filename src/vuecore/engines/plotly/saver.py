@@ -33,10 +33,10 @@ def save(fig: go.Figure, filepath: str, create_dir: bool = True) -> None:
     FileNotFoundError
         If the folder of ``filepath`` is not an existing folder (and ``create_dir``
         is False, or a file is in the way).
-    ValueError
-        If the file extension is not one of the supported formats.
-    ImportError
-        If required libraries for image export (e.g., kaleido) are not installed.
+    RuntimeError
+        If saving fails for any reason, including an unsupported file extension
+        or a missing image export library (e.g., kaleido). The message names the
+        file and the underlying reason, and the original error is chained.
     """
     path = Path(filepath)
     suffix = path.suffix.lower()
@@ -99,6 +99,8 @@ def save(fig: go.Figure, filepath: str, create_dir: bool = True) -> None:
             )
     except Exception as e:
         # Catch any exceptions during the saving process and re-raise as a RuntimeError
-        raise RuntimeError(f"[VueCore] Failed to save plot: {filepath}") from e
+        raise RuntimeError(
+            f"[VueCore] Failed to save plot: {filepath}. Reason: {e}"
+        ) from e
 
     print(f"[VueCore] Plot saved to {filepath}")

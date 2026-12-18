@@ -79,7 +79,15 @@ def get_builder(plot_type: PlotType, engine: EngineType) -> Callable:
     try:
         return PLOT_BUILDERS[engine][plot_type]
     except KeyError:
-        raise ValueError(f"No '{plot_type}' builder found for engine '{engine}'")
+        available_engines = sorted(str(name) for name in PLOT_BUILDERS)
+        available_plot_types = sorted(
+            str(name) for name in PLOT_BUILDERS.get(engine, {})
+        )
+        raise ValueError(
+            f"No '{plot_type}' builder found for engine '{engine}'. "
+            f"Registered engines: {available_engines}. "
+            f"Plot types registered for '{engine}': {available_plot_types}."
+        ) from None
 
 
 def get_saver(engine: EngineType) -> Callable:
@@ -106,4 +114,8 @@ def get_saver(engine: EngineType) -> Callable:
     try:
         return PLOT_SAVERS[engine]
     except KeyError:
-        raise ValueError(f"No saver found for engine '{engine}'")
+        available_engines = sorted(str(name) for name in PLOT_SAVERS)
+        raise ValueError(
+            f"No saver found for engine '{engine}'. "
+            f"Engines with a registered saver: {available_engines}."
+        ) from None

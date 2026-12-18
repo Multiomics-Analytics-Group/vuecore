@@ -1751,7 +1751,12 @@ def get_network(
                     nx.set_node_attributes(graph, betweenness, "betweenness")
                     nx.set_node_attributes(graph, ev_centrality, "eigenvector")
                 except (nx.NetworkXException, ValueError) as e:
-                    print(f"There was an exception when calculating centralities: {e}")
+                    warnings.warn(
+                        "Could not calculate betweenness/eigenvector centralities "
+                        f"for the network with {data.shape[0]} edges, so these "
+                        f"values are unavailable for node sizing: {e}",
+                        stacklevel=2,
+                    )
 
             min_node_size = 0
             max_node_size = 0
@@ -3254,27 +3259,42 @@ def save_DASH_plot(
     :param str plot_format: suffix of the saved file ('svg', 'pdf', 'png', 'jpeg', 'jpg')
     :param str directory: folder where figure is to be saved
     :return: figure saved in directory
+    :raises ValueError: if ``plot_format`` is not supported
+    :raises RuntimeError: if writing the file fails (message names the file)
 
     Example::
 
         result = save_DASH_plot(plot, name='Plot example',
                                 plot_format='svg', directory='/data/plots')
     """
+    image_formats = ["svg", "pdf", "png", "jpeg", "jpg"]
+    supported_formats = image_formats + ["json"]
+    if plot_format not in supported_formats:
+        raise ValueError(
+            f"Unsupported plot_format '{plot_format}' for plot '{name}'. "
+            f"Supported formats: {', '.join(supported_formats)}."
+        )
+
+    plot_file = os.path.join(directory, str(name) + "." + str(plot_format))
     try:
         if not os.path.exists(directory):
             os.mkdir(directory)
-        plot_file = os.path.join(directory, str(name) + "." + str(plot_format))
-        if plot_format in ["svg", "pdf", "png", "jpeg", "jpg"]:
+        if plot_format in image_formats:
             if hasattr(plot, "figure"):
                 pio.write_image(plot.figure, plot_file, width=width, height=height)
             else:
                 pio.write_image(plot, plot_file, width=width, height=height)
-        elif plot_format == "json":
+        else:
             figure_json = json.dumps(plot.figure, cls=plotly.utils.PlotlyJSONEncoder)
             with open(plot_file, "w") as f:
                 f.write(figure_json)
-    except ValueError as err:
-        print(f"Plot could not be saved. Error: {err}")
+    except (ValueError, OSError, RuntimeError, AttributeError) as err:
+        # RuntimeError covers Kaleido/Chrome failures; AttributeError a json
+        # export of a plot that has no `.figure`.
+        raise RuntimeError(
+            f"Plot '{name}' could not be saved as '{plot_file}' "
+            f"(format '{plot_format}'): {err}"
+        ) from err
 
 
 def mpl_to_plotly(fig: Figure, ci: bool = True, legend: bool = True) -> go.Figure:
